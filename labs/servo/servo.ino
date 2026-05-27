@@ -5,13 +5,13 @@ Servo gate;
 
 LiquidCrystal_I2C lcd(0x27,16,2);
 
-int irSensor = 2;
+int irSensor =10;
 
 void setup()
 {
   pinMode(irSensor, INPUT);
 
-  gate.attach(8);
+  gate.attach(9);
 
   lcd.init();
   lcd.backlight();
@@ -36,7 +36,7 @@ void loop()
   }
   else
   {
-    gate.write(0);
+    gate.write(60);
 
     lcd.clear();
     lcd.setCursor(0,0);

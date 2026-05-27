@@ -2,7 +2,7 @@
 #include<Servo.h>
 LiquidCrystal_I2C lcd(0X27,16,2);
 
-int threshold=50;
+int threshold=5;
 int gassensor=A0;
 int buzzer=8;
 //added something for git
@@ -21,7 +21,7 @@ Serial.begin(9600);
 void loop(){
 
   int value=analogRead(gassensor);
-  int value_level=map(value,0,1023,100,0);
+  int value_level=map(value,0,1023,0,100);
 Serial.println(value_level);
 
   if(value_level>threshold){
@@ -39,15 +39,15 @@ Serial.println(value_level);
 digitalWrite(buzzer,LOW);
     digitalWrite(gassensor,LOW);
     lcd.setCursor(0,0);
-    lcd.print("Fume Level sf:");
+    lcd.print("SAFE_LEVEL:");
     lcd.print(value_level);
     lcd.print("%");
-    delay(1000);
-    lcd.clear();
+   
   
   
 
   }
   delay(500);
+  lcd.clear();
 }
 

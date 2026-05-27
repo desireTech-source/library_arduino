@@ -1,52 +1,69 @@
-#include <Wire.h>
 #include <LiquidCrystal_I2C.h>
-#include "HX711.h"
+#include <HX711.h>
 
-LiquidCrystal_I2C lcd(0x27,16,2);
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+HX711 myscale;
 
-HX711 scale;
+int dt = 7;
+int sck = 8;
+int buzzer = 9;
 
-#define DT 3
-#define SCK 2
-int buzzer=8;
+float calibration_factor = 750.0;
 
 void setup() {
-pinMode(buzzer,OUTPUT);
+
   lcd.init();
   lcd.backlight();
-Serial.begin(9600);
-  scale.begin(DT, SCK);
 
-  
-  scale.set_scale(2280.f);
+  Serial.begin(9600);
 
-  scale.tare();
+  pinMode(buzzer, OUTPUT);
 
-  lcd.setCursor(0,0);
+  myscale.begin(dt, sck);
+  myscale.set_scale(calibration_factor);
+  myscale.tare();
+
+  lcd.setCursor(0, 0);
   lcd.print("WEIGHT SYSTEM");
+
+  Serial.println("WEIGHT SYSTEM");
+
   delay(2000);
   lcd.clear();
 }
 
 void loop() {
 
-  float weight = scale.get_units();
-Serial.println(weight);
-  lcd.setCursor(0,0);
+  float weight = myscale.get_units();
+  float kg = weight / 1000.0;//for change in kilogram
+
+  lcd.setCursor(0, 0);
   lcd.print("Weight: ");
-  lcd.print(weight);
-  lcd.print("kg ");
+  lcd.print(kg, 2);
+  lcd.print("kg   ");
 
-  lcd.setCursor(0,1);
+  Serial.print("Weight: ");
+  Serial.print(kg, 2);
+  Serial.println(" kg");
 
-  if(weight >5) {
-    digitalWrite(buzzer,HIGH);
-    lcd.print("EXIST");
+  if (kg > 10) {
+
+    digitalWrite(buzzer, HIGH);
+
+    lcd.setCursor(0, 1);
+    lcd.print("ACCESS DENIED ");
+
+    Serial.println("ACCESS DENIED");
   }
   else {
-    digitalWrite(buzzer,LOW);
-    lcd.print("NOT EXIST  ");
+
+    digitalWrite(buzzer, LOW);
+
+    lcd.setCursor(0, 1);
+    lcd.print("ACCESS GRANTED");
+
+    Serial.println("ACCESS GRANTED");
   }
 
-  delay(1000);
+  delay(500);
 }
